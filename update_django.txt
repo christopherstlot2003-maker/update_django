@@ -1,0 +1,48 @@
+#1:Creer le formulaire de modification dans forms.py
+
+a-importer le model User
+
+class UpdateForm(forms.ModelForm):
+     class Meta:
+         model = User
+         field='__all__' ou ["nom","prenom","age"]
+
+
+#2:Creer la view
+a-importer get_object_or_404
+b-importer le formulaire de forms.py
+
+def UpdateUser(request,pk):   #pk,c'est la primary key
+    objet=get_object_or_404(User,pk=pk)  #User qui est le nom du model et pour pk ,c'est le meme fonctionnement que id
+    if request.method=="POST":
+       form = UpdateForm(request.POST,instance=objet)  # on peut ajouter request.FILES,si on veut mettre a jour une image,instance est un element de base dans django 
+       if form.is_valid():
+          form.save()
+          return redirect("home") 
+    else:                                 # le else est pour le if de:if request.method=="POST":
+        form=UpdateForm(instance=objet)
+    
+    return render(request,'modifier.html',{'modification':form})
+
+
+
+#3:Creer le url  
+path('modifier/<int:pk>/',views.UpdateUser,name='modifier')
+
+
+#4:Creer le template du formulaire update
+
+{% block content %}
+
+<form="POST">
+{% csrf_token %}
+{{modification.as_p}}
+
+{% endblock %}
+
+
+#5:Creer le lien qui renvoie vers le formulaire
+<a href="{% url 'modifier' animal.pk %}">update</a>   #le animal est l'objet dans la boucle for ,modifier est le name dans le url
+
+
+
